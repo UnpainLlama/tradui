@@ -183,7 +183,7 @@ function TopAssets({ onAssetClick }: { onAssetClick: (symbol: string) => void })
     <section className="panel top-assets">
       <div className="panel-heading"><h2>Top Assets</h2><button className="icon-button" aria-label="More asset options"><MoreHorizontal size={19} /></button></div>
       <div className="asset-list-head"><span>Assets ↕</span><span>Price ↕</span><span>Dynamic ↕</span></div>
-      {assets.slice(6).concat(assets.slice(2, 6), assets.slice(0, 2)).map((asset) => (
+      {[assets[2], assets[0], assets[1], assets[8], assets[6], assets[7], assets[5], assets[4], assets[3]].map((asset) => (
         <button className="top-asset-row" key={asset.symbol} onClick={() => onAssetClick(asset.symbol)}>
           <CoinIcon asset={asset} />
           <span className="top-asset-name"><strong>{asset.name}</strong><small>{asset.symbol}</small></span>
@@ -195,14 +195,14 @@ function TopAssets({ onAssetClick }: { onAssetClick: (symbol: string) => void })
   );
 }
 
-function StatCard({ asset }: { asset: Asset }) {
+function StatCard({ name, symbol, price, change }: { name: string; symbol: string; price: string; change: number }) {
   return (
-    <button className="stat-card" type="button">
-      <span className="stat-title">{asset.name}</span>
-      <span className="stat-symbol">{asset.symbol}/USDT</span>
-      <span className="stat-price">{asset.symbol === "BTC" ? "$12,540.00" : asset.symbol === "ETH" ? "$1,040.50" : asset.price}</span>
-      <span className="stat-footer">vs Last Week <b className={asset.change >= 0 ? "positive" : "negative"}>{asset.change >= 0 ? "▲ +" : "▼ "}{(Math.abs(asset.change) * .9).toFixed(1)}%</b></span>
-    </button>
+    <div className="stat-card">
+      <span className="stat-title">{name}</span>
+      <span className="stat-symbol">{symbol}/USDT</span>
+      <span className="stat-price">{price}</span>
+      <span className="stat-footer">vs Last Week <b className={change >= 0 ? "positive" : "negative"}>{change >= 0 ? "▲ +" : "▼ "}{Math.abs(change).toFixed(1)}%</b></span>
+    </div>
   );
 }
 
@@ -228,7 +228,14 @@ function Dashboard({ onAction, onAssetClick, query, onSearch }: { onAction: (act
     <main className="dashboard-grid">
       <aside className="left-column"><BalancePanel onAction={onAction} /><TopAssets onAssetClick={onAssetClick} /></aside>
       <section className="main-column">
-        <div className="stats-grid">{[assets[0], assets[2], assets[5], assets[2]].map((asset, index) => <StatCard key={index} asset={asset} />)}</div>
+        <div className="stats-grid">
+          {[
+            { name: "Bitcoin", symbol: "BTC", price: "$12,540.00", change: 3.1 },
+            { name: "Litecoin", symbol: "LTC", price: "$135.10", change: 0.8 },
+            { name: "Ripple", symbol: "XRP", price: "$0.72", change: -1.2 },
+            { name: "Ethereum", symbol: "ETH", price: "$1,040.50", change: 5.6 }
+          ].map((asset) => <StatCard key={asset.symbol} {...asset} />)}
+        </div>
         <section className="panel portfolio-panel"><PortfolioChart period={period} onPeriodChange={setPeriod} /></section>
         <RecentTransactions query={query} onSearch={onSearch} />
       </section>
@@ -264,7 +271,7 @@ function TradingChart() {
         <div className="candle-grid"><span>25,000.00</span><span>24,500.00</span><span>24,000.00</span><span>23,500.00</span><span>23,000.00</span><span>22,500.00</span><span>22,000.00</span><span>21,500.00</span></div>
         <svg viewBox="0 0 760 230" preserveAspectRatio="none" role="img" aria-label="Bitcoin candlestick chart">
           {candles.map(([open, close, high, low], index) => {
-            const up = close < open;
+            const up = close >= open;
             const color = up ? "#22bc8a" : "#e45b64";
             const x = 20 + index * 29.5;
             const y = Math.min(open, close);
