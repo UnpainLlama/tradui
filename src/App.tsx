@@ -390,6 +390,23 @@ function ActionModal({ action, onClose }: { action: Action; onClose: () => void 
   );
 }
 
+function OrderPreviewModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  if (!open) return null;
+  return (
+    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="action-modal" role="dialog" aria-modal="true" aria-labelledby="order-preview-title">
+        <div className="modal-heading"><div><div className="eyebrow">SPOT TRADING</div><h2 id="order-preview-title">Order preview</h2></div><button className="icon-button" onClick={onClose} aria-label="Close dialog"><X size={19} /></button></div>
+        <div className="success-state">
+          <span><Check size={24} /></span>
+          <h3>Your order is ready to review</h3>
+          <p>This is a demo trading interface. No order has been submitted and no funds have moved.</p>
+          <button className="primary-button full-button" onClick={onClose}>Done</button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function AssetDetail({ asset, onClose, onAction }: { asset: Asset | undefined; onClose: () => void; onAction: (action: Action) => void }) {
   if (!asset) return null;
   return (
@@ -408,6 +425,7 @@ function AssetDetail({ asset, onClose, onAction }: { asset: Asset | undefined; o
 export default function App() {
   const [page, setPage] = useState<Page>("dashboard");
   const [action, setAction] = useState<Action>(null);
+  const [orderPreviewOpen, setOrderPreviewOpen] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState<Asset | undefined>();
   const [search, setSearch] = useState("");
   const [tradeMenu, setTradeMenu] = useState(false);
@@ -442,11 +460,12 @@ export default function App() {
       </header>
       <div className="mobile-page-label">{title}</div>
       {page === "dashboard" && <Dashboard onAction={setAction} onAssetClick={openAsset} query={search} onSearch={setSearch} />}
-      {page === "trade" && <TradePage onOrder={() => setAction("Swap")} />}
+      {page === "trade" && <TradePage onOrder={() => setOrderPreviewOpen(true)} />}
       {page === "markets" && <MarketsPage query={search} onSearch={setSearch} onAssetClick={openAsset} />}
       {page === "assets" && <AssetsPage onAction={setAction} onAssetClick={openAsset} />}
       <footer className="app-footer"><span>© 2026 Coinix</span><span><i className="status-dot" /> All systems operational</span><span>Prices are illustrative demo data</span></footer>
       <ActionModal action={action} onClose={() => setAction(null)} />
+      <OrderPreviewModal open={orderPreviewOpen} onClose={() => setOrderPreviewOpen(false)} />
       <AssetDetail asset={selectedAsset} onClose={() => setSelectedAsset(undefined)} onAction={(nextAction) => { setSelectedAsset(undefined); setAction(nextAction); }} />
     </div>
   );
