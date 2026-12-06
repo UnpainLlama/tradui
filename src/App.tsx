@@ -32,7 +32,7 @@ import {
   X
 } from "lucide-react";
 
-type Page = "dashboard" | "trade" | "markets" | "assets";
+type Page = "dashboard" | "trade" | "markets" | "assets" | "private";
 type Action = "Deposit" | "Withdraw" | "Swap" | "Transfer" | null;
 type Asset = {
   name: string;
@@ -436,9 +436,26 @@ export default function App() {
   const navItems: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "markets", label: "Markets", icon: BarChart3 },
-    { id: "assets", label: "My Assets", icon: Wallet }
+    { id: "assets", label: "My Assets", icon: Wallet },
+    { id: "private", label: "Private", icon: ShieldCheck }
   ];
-  const title = page === "dashboard" ? "Dashboard" : page === "trade" ? "Spot Trading" : page === "markets" ? "Markets" : "My Assets";
+  const title = page === "dashboard" ? "Dashboard" : page === "trade" ? "Spot Trading" : page === "markets" ? "Markets" : page === "assets" ? "My Assets" : "Private";
+  if (page === "private") {
+    return (
+      <main className="private-screen">
+        <input
+          className="private-password"
+          type="password"
+          aria-label="Password"
+          autoComplete="off"
+          autoFocus
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setPage("dashboard");
+          }}
+        />
+      </main>
+    );
+  }
   return (
     <div className="app-shell">
       <header className="topbar">
